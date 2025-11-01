@@ -2,7 +2,7 @@ package com.example.booklistapp // Tên package của bạn
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.viewModels // <-- Cần import cái này
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -10,10 +10,11 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
+
     private val bookViewModel: BookListViewModel by viewModels()
 
 
-    private lateinit var bookAdapter: BookAdapter
+    private lateinit var bookCardAdapter: BookCardAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,24 +30,27 @@ class MainActivity : AppCompatActivity() {
 
 
 
-        val bookRecyclerView: RecyclerView = findViewById(R.id.book_list_recycler_view)
+        val bookRecyclerView: RecyclerView = findViewById(R.id.all_books_recyclerview) // <-- Đã đổi ID
 
 
-        bookAdapter = BookAdapter(emptyList(), bookViewModel)
+
+        bookCardAdapter = BookCardAdapter(emptyList()) { bookNameToDelete ->
+
+            bookViewModel.deleteBook(bookNameToDelete)
+        }
 
 
-        bookRecyclerView.adapter = bookAdapter
+        bookRecyclerView.adapter = bookCardAdapter
 
 
-        bookRecyclerView.layoutManager = LinearLayoutManager(this)
-
-
+        bookRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
 
 
         bookViewModel.allBooks.observe(this) { books ->
 
 
-            bookAdapter.updateData(books)
+
+            bookCardAdapter.updateData(books)
         }
     }
 }
